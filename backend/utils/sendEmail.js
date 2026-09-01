@@ -1,25 +1,29 @@
-const nodemailer = require('nodemailer');
-
+// Sends email via Brevo's HTTPS Transactional Email API (not SMTP).
+// Render's free tier blocks outbound SMTP ports (25/465/587), so the
+// SMTP-relay approach can't work there — the HTTP API uses port 443
+// like any normal web request, so it isn't affected by that block.
 const sendEmail = async ({ email, subject, message }) => {
   try {
-    const transporter = nodemailer.createTransport({
-      host: process.env.BREVO_SMTP_HOST || 'smtp-relay.brevo.com',
-      port: Number(process.env.BREVO_SMTP_PORT) || 587,
-      secure: false, // Brevo SMTP relay uses STARTTLS on port 587, not implicit TLS
-      auth: {
-        user: process.env.BREVO_SMTP_USER, // your Brevo SMTP login (looks like an email address)
-        pass: process.env.BREVO_SMTP_KEY,  // your Brevo SMTP key, NOT your account password
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'accept': 'application/json',
+        'content-type': 'application/json',
+        'api-key': process.env.BREVO_API_KEY, // Brevo API key, NOT the SMTP key
       },
+      body: JSON.stringify({
+        sender: { email: process.env.BREVO_SENDER_EMAIL, name: 'ShopNest Support' }, // must be a verified sender in Brevo
+        to: [{ email }],
+        subject,
+        htmlContent: message,
+      }),
     });
 
-    const mailOptions = {
-      from: `"ShopNest Support" <${process.env.BREVO_SENDER_EMAIL}>`, // must be a verified sender in Brevo
-      to: email,
-      subject: subject,
-      html: message,
-    };
+    if (!response.ok) {
+      const errorBody = await response.text();
+      throw new Error(`Brevo API responded with ${response.status}: ${errorBody}`);
+    }
 
-    await transporter.sendMail(mailOptions);
     console.log(`Email successfully sent to ${email}`);
   } catch (error) {
     console.error(`Failed to send email to ${email}: ${error.message}`);

@@ -4,6 +4,7 @@ const cors = require('cors');
 const connectDB = require('./config/db');
 const path = require('path');
 
+
 dotenv.config();
 connectDB();
 
@@ -15,7 +16,9 @@ app.use(cors({
   credentials: true
 }));
 
+
 app.use(express.json());
+
 
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/products', require('./routes/productRoutes'));

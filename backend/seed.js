@@ -25,7 +25,8 @@ const importData = async () => {
       name: 'Admin User',
       email: 'admin@shopnest.com',
       password: hashedPassword,
-      role: 'admin'
+      role: 'admin',
+      isVerified: true, // seeded directly — skips the OTP flow
     });
 
 

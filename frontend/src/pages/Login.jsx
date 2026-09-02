@@ -31,6 +31,8 @@ const Login = () => {
       if (res.ok) {
         login(data);
         navigate('/');
+      } else if (res.status === 403 && data.needsVerification) {
+        navigate('/verify-otp', { state: { email: data.email || email } });
       } else {
         setError(data.message || 'Login failed. Please check your details.');
       }

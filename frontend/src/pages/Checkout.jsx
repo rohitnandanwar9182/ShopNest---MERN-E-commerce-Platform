@@ -20,7 +20,19 @@ const Checkout = () => {
   const orderFinalized = useRef(false);
   const bypassInProgress = useRef(false);
 
+  const requireLogin = () => {
+    if (user?.token) return true;
+
+    alert('Please login first');
+    navigate('/login');
+    return false;
+  };
+
   const saveOrder = async (paymentId) => {
+    if (!user?.token) {
+      throw new Error('Please login first');
+    }
+
     const saveOrderRes = await fetch('/api/orders', {
       method: 'POST',
       headers: {
@@ -58,6 +70,7 @@ const Checkout = () => {
   };
 
   const handleBypass = (event) => {
+    if (!requireLogin()) return;
     if (!event.currentTarget.form.reportValidity()) return;
     bypassPayment();
   };
@@ -126,11 +139,7 @@ const Checkout = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!user) {
-      alert("Please login first");
-      navigate('/login');
-      return;
-    }
+    if (!requireLogin()) return;
     handlePayment();
   };
 
